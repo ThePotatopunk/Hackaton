@@ -1,0 +1,39 @@
+name: Ejecutar OCR Automático
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch: 
+
+jobs:
+  run-ocr:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Copiar repositorio al entorno
+        uses: actions/checkout@v4
+
+      - name: Instalar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Instalar Tesseract OCR y el idioma español
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-spa
+
+      - name: Instalar librerías de Python necesarias
+        run: |
+          pip install pytesseract pillow
+
+      - name: Crear carpeta de salida si no existe
+        run: mkdir -p text
+
+      - name: Ejecutar script de OCR
+        run: python process_ocr.py
+
+      - name: Subir los textos generados de vuelta al repositorio
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: "Auto-generar resultados de OCR"
+          branch: main
