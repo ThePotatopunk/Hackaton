@@ -1,4 +1,4 @@
-name: Ejecutar OCR Automático
+name: Ejecutar OCR en PDF
 
 on:
   push:
@@ -17,23 +17,23 @@ jobs:
         with:
           python-version: '3.10'
 
-      - name: Instalar Tesseract OCR y el idioma español
+      - name: Instalar Tesseract OCR, Poppler (para PDFs) y el idioma español
         run: |
           sudo apt-get update
-          sudo apt-get install -y tesseract-ocr tesseract-ocr-spa
+          sudo apt-get install -y tesseract-ocr tesseract-ocr-spa poppler-utils
 
       - name: Instalar librerías de Python necesarias
         run: |
-          pip install pytesseract pillow
+          pip install pytesseract pdf2image pillow
 
       - name: Crear carpeta de salida si no existe
         run: mkdir -p text
 
-      - name: Ejecutar script de OCR
+      - name: Ejecutar script de OCR para PDF
         run: python process_ocr.py
 
       - name: Subir los textos generados de vuelta al repositorio
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
-          commit_message: "Auto-generar resultados de OCR"
+          commit_message: "Auto-generar textos desde el PDF"
           branch: main
