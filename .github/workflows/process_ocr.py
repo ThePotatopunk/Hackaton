@@ -1,23 +1,35 @@
 import os
-from PIL import Image
+from pdf2image import convert_from_path
 import pytesseract
 
-image_dir = 'images'
+# Nombre de tu archivo PDF exacto en el repositorio
+pdf_path = 'Ven_18450318.pdf'
 output_dir = 'text'
+
+os.makedirs(output_dir, exist_ok=True)
+
+if not os.path.exists(pdf_path):
+    print(f"Error: No se encuentra el archivo PDF '{pdf_path}' en el repositorio.")
+    exit(1)
+
+print(f"Convirtiendo el PDF '{pdf_path}' a imágenes...")
+# Convierte cada página del PDF en una imagen temporal
+images = convert_from_path(pdf_path)
+
 custom_config = r'-l spa'
 
-for filename in os.listdir(image_dir):
-    if filename.lower().endswith(('.png', '.jpg', '.jpeg', '.tiff', '.bmp')):
-        image_path = os.path.join(image_dir, filename)
-        try:
-            img = Image.open(image_path)
-            text = pytesseract.image_to_string(img, config=custom_config)
-            
-            base_name = os.path.splitext(filename)[0]
-            output_path = os.path.join(output_dir, f"{base_name}.txt")
-            
-            with open(output_path, 'w', encoding='utf-8') as f:
-                f.write(text)
-            print(f"OCR listo para: {filename}")
-        except Exception as e:
-            print(f"Error: {e}")
+for i, img in enumerate(images):
+    page_num = i + 1
+    print(f"Procesando página {page_num}...")
+    
+    # Aplica OCR a cada página
+    text = pytesseract.image_to_string(img, config=custom_config)
+    
+    # Guarda el texto en un archivo .txt por cada página
+    output_path = os.path.join(output_dir, f"pagina_{page_num}.txt")
+    with open(output_path, 'w', encoding='utf-8') as f:
+        f.write(text)
+        
+    print(f"Guardado: pagina_{page_num}.txt")
+
+print("¡OCR de todo el PDF completado con éxito!")
